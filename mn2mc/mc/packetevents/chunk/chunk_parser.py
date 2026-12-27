@@ -83,7 +83,6 @@ def send_fast_chunk(
     """
     from mn2mc.mini.chunk.chunk_builder_158 import (
         BLOCKS_PER_SECTION,
-        CHUNK_DATA_VERSION_158_0,
         build_full_chunk_158,
         compress_chunk_158,
     )
@@ -136,7 +135,7 @@ def send_fast_chunk(
             sections[sy] = {"sec_y": sy, "blocks": [0] * BLOCKS_PER_SECTION, "states": [0] * BLOCKS_PER_SECTION}
     raw = build_full_chunk_158(
         [sec for _, sec in sorted(sections.items())],
-        data_version=CHUNK_DATA_VERSION_158_0,
+        data_version=config.mini.chunk_data_version,
         light=light,
     )
     compressed, unzip_len = compress_chunk_158(raw)

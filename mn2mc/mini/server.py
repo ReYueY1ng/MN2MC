@@ -33,9 +33,13 @@ default_extra_info = {
 }
 
 
-room_extra_info = proto.hc.PB_RoomExtraInfoHC()
-room_extra_info.room_extra = json.dumps(default_extra_info["room_extra"]).encode()
-room_extra_info_bytes = room_extra_info.SerializeToString()
+def build_room_extra_info_bytes() -> bytes:
+    """Build room extra info using the current Mini World version from config."""
+    extra_info = default_extra_info["room_extra"].copy()
+    extra_info["version"] = mn2mc.mini.version
+    room_extra_info = proto.hc.PB_RoomExtraInfoHC()
+    room_extra_info.room_extra = json.dumps(extra_info).encode()
+    return room_extra_info.SerializeToString()
 
 miniserver: aiorak.Server
 
@@ -72,7 +76,7 @@ async def handler(conn: aiorak.Connection):
     player = MiniPlayer(conn, uin)
 
     player.send_packet(
-        proto.common.ePBMsgCode.PB_SYNC_ROOM_EXTRA_HC, room_extra_info_bytes
+        proto.common.ePBMsgCode.PB_SYNC_ROOM_EXTRA_HC, build_room_extra_info_bytes()
     )
 
     if config.mini.server.host_to_room_server:

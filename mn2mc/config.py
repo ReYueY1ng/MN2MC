@@ -8,6 +8,9 @@ from pydantic import BaseModel, Field
 # Default config as a string — used only for initial file generation and as documentation.
 _default_file = """\
 mini:
+  version: "1.62.0" # 迷你世界客户端版本；必须与 cltversion 配对
+  cltversion: 81408 # 客户端版本数值码（1.62.0 -> 0x13E00 = 81408）
+  chunk_data_version: 80384 # 区块数据版本（1.58.0 默认；1.62.0 对应 81408）
   auth:
     # 仅创建房间时才使用
     uin: 0
@@ -19,7 +22,13 @@ mini:
     port: 11155
     host_to_room_server: false # 创建迷你房间，若启用则无法通过 mitm 方式进入
     max_players: 40
-    room_name: "MN2MC 0.1.4" # 创建的房间名，留空则使用默认的 MN2MC <版本号>
+    room_name: "" # 创建的房间名；留空则使用 MN2MC <版本号>
+    room_desc: "" # 房间简介
+    room_tag: "创造" # 房间标签（显示在房间卡片上的“创造”）
+    map_id: "193fdcb882eba37a63b843029f000af1" # 地图 ID
+    map_type: "10260950510809" # 地图类型
+    map_version: "0" # 地图版本
+    map_thumbnail: "" # 地图缩略图 URL；留空显示默认问号图
   send_log_to_chat: false # 发送日志至聊天栏
   admin_uins: [] # 允许执行 /mn2mc reload 等命令的玩家 UIN 列表，留空则仅房主可执行
   whitelist_uins: [] # 允许进入代理的玩家 UIN 列表，留空则允许所有玩家
@@ -46,7 +55,13 @@ class ServerConfig(BaseModel):
     port: int = Field(default=11155, ge=1, le=65535)
     host_to_room_server: bool = False
     max_players: int = Field(default=40, ge=1, le=65535)
-    room_name: str = "MN2MC 0.1.4"
+    room_name: str = ""
+    room_desc: str = ""
+    room_tag: str = "创造"
+    map_id: str = "193fdcb882eba37a63b843029f000af1"
+    map_type: str = "10260950510809"
+    map_version: str = "0"
+    map_thumbnail: str = ""
 
 
 class AuthConfig(BaseModel):
@@ -57,6 +72,9 @@ class AuthConfig(BaseModel):
 
 
 class MiniConfig(BaseModel):
+    version: str = "1.62.0"
+    cltversion: int = 81408
+    chunk_data_version: int = 80384
     server: ServerConfig = ServerConfig()
     auth: AuthConfig = AuthConfig()
     send_log_to_chat: bool = False
@@ -104,6 +122,11 @@ class ConfigManager:
                         self._config = AppConfig()
         else:
             self.save(path)
+
+        import mn2mc.mini
+
+        mn2mc.mini.version = self._config.mini.version
+        mn2mc.mini.cltversion = self._config.mini.cltversion
 
     @property
     def mini(self) -> MiniConfig:

@@ -26,7 +26,7 @@ CREATE_ROOM_PARAMS = {
     "country": "CN",
     "desc": "",
     "device": "110",
-    "extra_data": '{"audioconfigurl":"","autoTag":"创造","editorSceneSwitch":1,"gender":2,"limit":6,"modGoods":[],"modUuids":[],"modurl":"","platform":1,"stime":1777623867,"translate_sourcelang":0,"uilibsurl":"","uniqueCode":"","version":"1.55.0","vipExp":0,"vipLevel":0,"vipType":0,"worldtype":4}',
+    "extra_data": '{"audioconfigurl":"","autoTag":"创造","editorSceneSwitch":1,"gender":2,"limit":6,"modGoods":[],"modUuids":[],"modurl":"","platform":1,"stime":1777623867,"translate_sourcelang":0,"uilibsurl":"","uniqueCode":"","version":"1.62.0","vipExp":0,"vipLevel":0,"vipType":0,"worldtype":4}',
     "game_label": "3",
     "has_avatar": "1",
     "map_id": "193fdcb882eba37a63b843029f000af1",
@@ -117,14 +117,21 @@ class MiniRoom:
 
         params = CREATE_ROOM_PARAMS.copy()
         params["device"] = str(mn2mc.mini.auth.api_id)
-        params["extra_data"] = (
-            "{"
-            f'"audioconfigurl":"","autoTag":"创造","editorSceneSwitch":0,"version":"{mn2mc.mini.version}",'
-            #'"limit":6,"modGoods":[],"modUuids":[],"modurl":"","platform":1,'
-            #f'"stime":{cur_time},"translate_sourcelang":0,"uilibsurl":"",'
-            #f'"uniqueCode":"{self.room_token}","version":"{mn2mc.mini.version}",'
-            '"worldtype":4'
-            "}"
+        params["desc"] = mn2mc.config.mini.server.room_desc
+        params["map_id"] = mn2mc.config.mini.server.map_id
+        params["map_type"] = mn2mc.config.mini.server.map_type
+        params["map_version"] = mn2mc.config.mini.server.map_version
+        params["thumbnail"] = mn2mc.config.mini.server.map_thumbnail
+        params["extra_data"] = json.dumps(
+            {
+                "audioconfigurl": "",
+                "autoTag": mn2mc.config.mini.server.room_tag,
+                "editorSceneSwitch": 0,
+                "version": mn2mc.mini.version,
+                "worldtype": 4,
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
         )
         params["proxy_ip"] = server_config["proxy"]["ip"]
         params["proxy_port"] = server_config["proxy"]["port"]
