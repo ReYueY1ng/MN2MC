@@ -19,6 +19,7 @@ mini:
     port: 11155
     host_to_room_server: false # 创建迷你房间，若启用则无法通过 mitm 方式进入
     max_players: 40
+    room_name: "MN2MC 0.1.4" # 创建的房间名，留空则使用默认的 MN2MC <版本号>
   send_log_to_chat: false # 发送日志至聊天栏
   admin_uins: [] # 允许执行 /mn2mc reload 等命令的玩家 UIN 列表，留空则仅房主可执行
   whitelist_uins: [] # 允许进入代理的玩家 UIN 列表，留空则允许所有玩家
@@ -45,6 +46,7 @@ class ServerConfig(BaseModel):
     port: int = Field(default=11155, ge=1, le=65535)
     host_to_room_server: bool = False
     max_players: int = Field(default=40, ge=1, le=65535)
+    room_name: str = "MN2MC 0.1.4"
 
 
 class AuthConfig(BaseModel):

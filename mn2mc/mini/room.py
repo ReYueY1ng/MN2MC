@@ -130,7 +130,7 @@ class MiniRoom:
         params["proxy_port"] = server_config["proxy"]["port"]
         params["punch_ip"] = server_config["punch"]["ip"]
         params["punch_port"] = server_config["punch"]["port"]
-        params["room_name"] = f"MN2MC {mn2mc.version}"
+        params["room_name"] = mn2mc.config.mini.server.room_name.strip() or f"MN2MC {mn2mc.version}"
         params["s2t"] = mn2mc.mini.wsconn.s2t
         params["time"] = cur_time
         params["token"] = hashlib.md5(
